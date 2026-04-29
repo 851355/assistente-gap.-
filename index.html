@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🤖 𝐀𝐒𝐒𝐈𝐒𝐓𝐄𝐍𝐓𝐄 𝐆𝐀𝐏 𝐕𝐈𝐏</title>
+    <style>
+        :root {
+            --primary: #007AFF;
+            --bg: #F2F2F7;
+            --bot-bubble: #FFFFFF;
+            --user-bubble: #007AFF;
+            --text-main: #1C1C1E;
+            --accent-green: #34C759;
+            --border: #E5E5EA;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #000; height: 100dvh; display: flex; justify-content: center; overflow: hidden; }
+        #app { width: 100%; max-width: 500px; height: 100dvh; background: var(--bg); display: flex; flex-direction: column; position: relative; }
+
+        header { padding: 15px 20px; background: #FFF; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; z-index: 10; }
+        .progress-container { position: absolute; top: 70px; left: 0; width: 100%; height: 4px; background: #E5E5EA; z-index: 9; }
+        #progress-bar { width: 0%; height: 100%; background: var(--accent-green); transition: 0.5s ease; }
+
+        .avatar { width: 45px; height: 45px; background: #F2F2F7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; position: relative; border: 1px solid var(--border); }
+        .status { width: 10px; height: 10px; background: var(--accent-green); border: 2px solid #FFF; border-radius: 50%; position: absolute; bottom: -2px; right: -2px; }
+
+        #feed { flex: 1; padding: 25px 15px 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; scroll-behavior: smooth; }
+        .msg { max-width: 85%; padding: 14px 18px; border-radius: 20px; font-size: 15px; line-height: 1.5; animation: fadeIn 0.3s ease forwards; position: relative; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bot { background: var(--bot-bubble); color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border); box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+        .user { background: var(--user-bubble); color: #FFF; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
+
+        .action-area { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; width: 100%; }
+        .btn { padding: 16px; border-radius: 14px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; text-decoration: none; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn-main { background: var(--primary); color: #FFF; box-shadow: 0 4px 12px rgba(0,122,255,0.3); }
+        .btn-vip { background: #1C1C1E; color: #FFD60A; border: 1px solid #FFD60A; animation: pulse 1.5s infinite; }
+        .btn-out { background: #FFF; color: var(--primary); border: 1.5px solid var(--primary); }
+        
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .chip { background: #FFF; padding: 10px 16px; border-radius: 100px; font-size: 13px; font-weight: 600; color: var(--primary); border: 1.5px solid var(--primary); cursor: pointer; }
+
+        .up-card { border: 2px dashed var(--primary); border-radius: 18px; padding: 30px 20px; text-align: center; background: #F0F7FF; cursor: pointer; margin-top: 10px; color: var(--primary); font-weight: 700; }
+
+        .input-wrap { padding: 10px 15px 35px; background: #FFF; border-top: 1px solid var(--border); }
+        .input-bar { background: #F2F2F7; border-radius: 30px; padding: 5px 10px 5px 20px; display: flex; align-items: center; gap: 10px; }
+        input { flex: 1; border: none; background: transparent; padding: 10px 0; outline: none; font-size: 16px; color: var(--text-main); }
+        .send-btn { background: var(--primary); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+        .loading { display: flex; gap: 4px; padding: 5px 0; }
+        .dot { width: 6px; height: 6px; background: #C7C7CC; border-radius: 50%; animation: blink 1.4s infinite both; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header>
+        <div class="avatar">🤖<div class="status"></div></div>
+        <div>
+            <div style="font-weight: 800; font-size: 17px; letter-spacing: -0.5px;">🤖 𝐀𝐒𝐒𝐈𝐒𝐓𝐄𝐍𝐓𝐄 𝐆𝐀𝐏</div>
+            <div id="bot-status-text" style="font-size: 11px; color: var(--accent-green); font-weight: 700;">SISTEMA ONLINE</div>
+        </div>
+    </header>
+    <div class="progress-container"><div id="progress-bar"></div></div>
+    <div id="feed"></div>
+    <div class="input-wrap">
+        <div class="input-bar">
+            <input type="text" id="user-in" placeholder="Escreva aqui...">
+            <button class="send-btn" onclick="sendMessage()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="file-in" style="display: none;" onchange="upload(event)">
+
+<script>
+    const CONFIG = {
+        REG: "https://www.megagamelive.com/affiliates/?btag=2577696",
+        SIG: "https://sinais-aviator-pro.vercel.app/",
+        WAP: "https://chat.whatsapp.com/Cbu2Gu2Hcjk19o26UrOjDK",
+        VID: "https://www.facebook.com/share/r/1P1YXV2oYx/"
+    };
+
+    let step = 0;
+    let isNewbie = null;
+    let hasClickedReg = false;
+    const feed = document.getElementById('feed');
+    const bar = document.getElementById('progress-bar');
+
+    function saveState() {
+        const state = {
+            step, isNewbie, hasClickedReg,
+            history: feed.innerHTML,
+            timestamp: Date.now()
+        };
+        localStorage.setItem('gap_chat_state', JSON.stringify(state));
+    }
+
+    function loadState() {
+        const saved = localStorage.getItem('gap_chat_state');
+        if (!saved) return false;
+        const state = JSON.parse(saved);
+        const now = Date.now();
+        if (now - state.timestamp < 300000) {
+            step = state.step;
+            isNewbie = state.isNewbie;
+            hasClickedReg = state.hasClickedReg;
+            feed.innerHTML = state.history;
+            updateProgressFromStep();
+            feed.scrollTop = feed.scrollHeight;
+            return true;
+        }
+        localStorage.removeItem('gap_chat_state');
+        return false;
+    }
+
+    function updateProgressFromStep() {
+        const progressMap = { 0: 10, 1: 25, 2: 40, 3: 60, 4: 80, 5: 90, 6: 90, 7: 100 };
+        updateProgress(progressMap[step] || 10);
+    }
+
+    window.onload = () => {
+        if (!loadState()) {
+            updateProgress(10);
+            bot("Bem-vindo ao **Centro de Comando GAP**. 🤖\n\nSou uma inteligência artificial programada para processar dados em tempo real do servidor Aviator. Para libertar o seu terminal de sinais VIP, preciso validar o seu perfil operacional.\n\n**Confirma ser maior de idade (+18) e aceita os termos de uso?**", "LEGAL");
+        }
+    };
+
+    function updateProgress(p) { bar.style.width = p + "%"; }
+
+    function bot(txt, type) {
+        document.getElementById('bot-status-text').innerText = "DIGITANDO...";
+        const d = document.createElement('div');
+        d.className = 'msg bot';
+        let html = `<div>${txt.replace(/\n/g, '<br>')}</div>`;
+
+        if(type === "LEGAL") {
+            html += `<div class="action-area"><button onclick="handleInput('Sim, confirmo e aceito', this.parentElement)" class="btn btn-main">CONCORDO E CONTINUAR</button></div>`;
+        } else if(type === "S1") {
+            html += `<div class="chips">
+                        <div class="chip" onclick="handleInput('Nunca joguei (Novato)', this)">Nunca joguei</div>
+                        <div class="chip" onclick="handleInput('Já jogo há algum tempo (Veterano)', this)">Já jogo há algum tempo</div>
+                     </div>`;
+        } else if(type === "S2") {
+            const opt1 = isNewbie ? "Sim, quero começar do zero" : "Sim, já tive perdas significativas";
+            const opt2 = isNewbie ? "Tenho medo de perder dinheiro" : "Não, opero com cautela mas às vezes perco";
+            html += `<div class="chips"><div class="chip" onclick="handleInput('${opt1}', this)">${opt1}</div><div class="chip" onclick="handleInput('${opt2}', this)">${opt2}</div></div>`;
+        } else if(type === "S3") {
+            html += `<div class="chips"><div class="chip" onclick="handleInput('500 - 2.000 MT por dia', this)">500 - 2.000 MT</div><div class="chip" onclick="handleInput('Mais de 5.000 MT por dia', this)">5.000 MT+</div></div>`;
+        } else if(type === "S4") {
+            html += `<div class="chips"><div class="chip" onclick="handleInput('Tenho 500 MT', this)">500 MT</div><div class="chip" onclick="handleInput('Tenho 1.000 MT ou mais', this)">1.000 MT+</div></div>`;
+        } else if(type === "REG_NOW") {
+            html += `<div class="action-area"><a href="${CONFIG.REG}" target="_blank" onclick="hasClickedReg=true; saveState();" class="btn btn-main">🔗 CRIAR CONTA NOVA AGORA</a></div>
+                     <div class="chips"><div class="chip" onclick="handleInput('Preciso de ajuda (Tutorial)', this)">Preciso de ajuda</div><div class="chip" onclick="handleInput('Já criei minha conta nova', this)">Já criei a conta nova</div></div>`;
+        } else if(type === "TUTORIAL") {
+            html += `<div class="action-area"><a href="${CONFIG.VID}" target="_blank" class="btn btn-out">📺 VER VÍDEO TUTORIAL</a><a href="${CONFIG.REG}" target="_blank" onclick="hasClickedReg=true; saveState();" class="btn btn-main">🔗 CRIAR CONTA NOVA</a></div>
+                     <div class="chips"><div class="chip" onclick="handleInput('Já vi o vídeo e fiz o registo', this)">Fiz o registo agora</div></div>`;
+        } else if(type === "UPLOAD") {
+            html += `<div class="up-card" onclick="document.getElementById('file-in').click()">📸 CARREGAR COMPROVATIVO</div>`;
+        } else if(type === "FINAL") {
+            html += `<div class="action-area"><a href="${CONFIG.SIG}" target="_blank" class="btn btn-vip">📊 ACESSAR SINAIS</a><a href="${CONFIG.WAP}" target="_blank" class="btn btn-out">🆘 SUPORTE WHATSAPP</a></div>
+                     <div class="chips"><div class="chip" onclick="handleInput('É seguro?', null, true)">🛡️ É seguro?</div><div class="chip" onclick="handleInput('Valor mínimo?', null, true)">💸 Valor Mínimo?</div><div class="chip" onclick="handleInput('Como sacar?', null, true)">💰 Como sacar?</div></div>`;
+        }
+
+        setTimeout(() => {
+            document.getElementById('bot-status-text').innerText = "SISTEMA ONLINE";
+            d.innerHTML = html;
+            feed.appendChild(d);
+            feed.scrollTop = feed.scrollHeight;
+            saveState();
+        }, 800);
+    }
+
+    function handleInput(val, el, keep) {
+        if(el && !keep) el.remove();
+        if(!val) return;
+        
+        const u = document.createElement('div'); u.className = 'msg user'; u.innerText = val;
+        feed.appendChild(u);
+        feed.scrollTop = feed.scrollHeight;
+        saveState();
+
+        const loading = document.createElement('div');
+        loading.className = 'msg bot';
+        loading.innerHTML = '<div class="loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+        feed.appendChild(loading);
+
+        setTimeout(() => {
+            loading.remove();
+            const low = val.toLowerCase();
+
+            if(low.includes("seguro")) { bot("🛡️ **Segurança:** Nossa IA analisa padrões criptográficos. Temos 95% de precisão. Nunca aposte o que não pode perder.", "FINAL"); return; }
+            if(low.includes("mínimo")) { bot("💸 **Depósito:** O aporte inicial é de **500 MT** para sincronizar seu ID e liberar a banca para lucro.", "FINAL"); return; }
+            if(low.includes("sacar")) { bot("💰 **Levantamentos:** Via **M-Pesa ou E-Mola** instantaneamente após as sessões.", "FINAL"); return; }
+
+            if(step === 0) {
+                updateProgress(25);
+                bot("Excelente. Como você se define no Aviator?", "S1");
+                step = 1;
+            } else if(step === 1) {
+                updateProgress(40);
+                if(low.includes("nunca")) { 
+                    isNewbie = true; 
+                    bot("Seja muito bem-vindo, calouro! 🚀 O Aviator pode ser intimidador no início, mas com a nossa IA você pula a fase das perdas por erro bobo.\n\n**Você está disposto a seguir as instruções à risca para começar lucrando?**", "S2"); 
+                } else { 
+                    isNewbie = false; 
+                    bot("Entendo, um veterano na área! 🫡 Já conhece o peso emocional do gráfico. Vamos calibrar nosso sistema para o seu nível de experiência.\n\n**Você sente que já perdeu demais ou opera com estratégia e cautela?**", "S2"); 
+                }
+                step = 2;
+            } else if(step === 2) {
+                updateProgress(60);
+                if(isNewbie) {
+                    if(low.includes("zero")) {
+                        bot("Essa é a melhor escolha! Quem começa do zero sem vícios de jogo lucra 3x mais rápido. 📈\n\n**Qual a sua meta de lucro diário pretendida?**", "S3");
+                    } else {
+                        bot("O medo de perder é o que te mantém seguro. O Robô GAP será seu escudo contra o prejuízo.\n\n**Qual sua meta de lucro por dia?**", "S3");
+                    }
+                } else {
+                    if(low.includes("significativas")) {
+                        bot("Sinto muito pelas perdas passadas. 😔 Infelizmente, o Aviator sem dados é apenas sorte. Vamos mudar esse jogo e recuperar seu capital com matemática pura.\n\n**Qual sua meta diária atual?**", "S3");
+                    } else if(low.includes("cautela")) {
+                        bot("Excelente perfil! 👏 O jogador cauteloso que busca dados é o que mais saca dinheiro. O robô vai validar suas entradas para evitar essas 'perdas ocasionais'.\n\n**Qual sua meta diária de lucro?**", "S3");
+                    }
+                }
+                step = 3;
+            } else if(step === 3) {
+                updateProgress(80);
+                bot("Meta configurada no servidor. **Pergunta Final:** Qual capital de banca você tem disponível AGORA para ativar a sincronização do robô?", "S4");
+                step = 4;
+            } else if(step === 4) {
+                updateProgress(90);
+                bot("✅ **PERFIL VALIDADO COM SUCESSO!**\n\nPara o robô identificar sua conta e enviar os sinais com 95% de assertividade, você deve **CRIAR UMA CONTA NOVA** pelo link oficial do sistema:", "REG_NOW");
+                step = 5;
+            } else if(step === 5 || step === 6) {
+                if(low.includes("ajuda")) {
+                    bot("Assista ao tutorial abaixo para não errar no registro e garantir sua licença VIP:", "TUTORIAL");
+                    step = 6;
+                } else if(!hasClickedReg) {
+                    bot("⚠️ **ALERTA DE SISTEMA:** Detectamos que você ainda não clicou no link de registro oficial. É obrigatório para vincular sua licença.", "REG_NOW");
+                } else {
+                    updateProgress(100);
+                    bot("ID Localizado na base de dados! ✅\n\n**ÚLTIMO PASSO:** Faça o depósito de ativação (mín. 500 MT) para liberar o sinal e **carregue o seu comprovativo** aqui!", "UPLOAD");
+                    step = 7;
+                }
+            }
+        }, 1200);
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('user-in');
+        const val = input.value.trim();
+        if(val) { handleInput(val); input.value = ""; }
+    }
+
+    function upload(e) {
+        if(!e.target.files[0]) return;
+        bot("📷 **Analisando comprovativo...**\nCruzando dados com o servidor MegaGame... Aguarde.", "");
+        setTimeout(() => {
+            bot("💎 **SISTEMA LIBERADO! ACESSO VIP ATIVADO!**\n\nSeja bem-vindo à elite. O seu terminal de sinais de alta precisão está pronto.", "FINAL");
+        }, 3000);
+    }
+</script>
+</body>
+</html>
